@@ -120,7 +120,7 @@ router.post('/', async (req: Request, res: Response) => {
       throw new HttpError(400, `Archived projects cannot be added: ${archived.map((p) => p.name).join(', ')}`);
     }
 
-const allToolIds = [...new Set(data.projects.flatMap((project) => project.toolIds))];
+const allToolIds = [...new Set(data.projects.flatMap((project) => project.toolIds ?? []).filter((id): id is string => typeof id === 'string' && id.length > 0))];
     // Load permanent project AI tool assignments before building tool map
     const permLinks = await ProjectAIToolModel.findAll({
       where: { projectId: projectIds },
