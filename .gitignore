@@ -1,0 +1,63 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+build/
+coverage/
+.vite/
+.cache/
+target/
+**/target/
+
+# Environment and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+!.env.template
+!**/.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+
+# Local databases and runtime data
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+data/
+uploads/
+storage/
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Rust
+widget/target/
+
+# Local widget build/cache artifacts
+widget/target2/
+widget/proj_now.json
+
+# Generated diagnostics and API snapshots
+*.err
+*_out.json
