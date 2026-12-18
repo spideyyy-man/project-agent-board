@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -31,22 +32,28 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [endSessionOpen, setEndSessionOpen] = useState(false);
+  const refreshSequence = useRef(0);
 
   const refresh = useCallback(async () => {
+    const sequence = ++refreshSequence.current;
     try {
       const [projectsData, toolsData, activeData] = await Promise.all([
         api.projects.list(),
         api.tools.list(),
         api.sessions.active(),
       ]);
+      // Ignore older responses when multiple refreshes overlap.
+      if (sequence !== refreshSequence.current) return;
       setProjects(projectsData);
       setTools(toolsData);
       setActiveSession(activeData);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load workspace');
+      if (sequence === refreshSequence.current) {
+        setError(err instanceof Error ? err.message : 'Failed to load workspace');
+      }
     } finally {
-      setLoading(false);
+      if (sequence === refreshSequence.current) setLoading(false);
     }
   }, []);
 

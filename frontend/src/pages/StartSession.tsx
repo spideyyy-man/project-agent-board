@@ -236,9 +236,9 @@ export default function StartSession() {
   const [dragOverProjectId, setDragOverProjectId] = useState<string | null>(null);
   const [pickerFor, setPickerFor] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const prefillApplied = useRef(false);
-  const itemsRef = useRef(items);
-  itemsRef.current = items;
+  const prefillAppliedForLocation = useRef<string | null>(null);
+  const hasUnsavedWorkRef = useRef(false);
+  hasUnsavedWorkRef.current = items.length > 0 || notes.trim().length > 0;
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -246,8 +246,8 @@ export default function StartSession() {
   );
 
   useEffect(() => {
-    if (items.length === 0) return;
     const handler = (e: BeforeUnloadEvent) => {
+      if (!hasUnsavedWorkRef.current) return;
       e.preventDefault();
       e.returnValue = '';
     };
@@ -263,11 +263,11 @@ export default function StartSession() {
   );
 
   useEffect(() => {
-    if (loading || prefillApplied.current) return;
+    if (loading || prefillAppliedForLocation.current === location.key) return;
     const state = location.state as { prefill?: string[] } | null;
     const prefill = state?.prefill ?? [];
     if (prefill.length === 0) return;
-    prefillApplied.current = true;
+    prefillAppliedForLocation.current = location.key;
     setItems((prev) => {
       const next = [...prev];
       for (const projectId of prefill) {
@@ -383,6 +383,7 @@ export default function StartSession() {
     const { active, over } = event;
     const activeId = String(active.id);
     setActiveDragId(null);
+    setDragOverProjectId(null);
     if (!over) return;
     const overId = String(over.id);
 

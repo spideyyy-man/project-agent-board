@@ -11,7 +11,7 @@ import { useToast } from '../components/Toast';
 import { api } from '../services/api';
 import type { AITool } from '../types';
 
-type SortKey = 'name' | 'recent' | 'usage';
+type SortKey = 'name' | 'usage';
 
 export default function Tools() {
   const { tools, projects, loading, refresh } = useWorkspace();

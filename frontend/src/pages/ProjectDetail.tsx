@@ -184,9 +184,14 @@ export default function ProjectDetail() {
             </div>
           )}
           {project.aiTools.length === 0 && (
-            <div className="link-button" style={{ marginTop: '8px' }} onClick={() => setToolsOpen(true)}>
+            <button
+              type="button"
+              className="link-button"
+              style={{ marginTop: '8px' }}
+              onClick={() => setToolsOpen(true)}
+            >
               + Add AI Agent
-            </div>
+            </button>
           )}
         </section>
 

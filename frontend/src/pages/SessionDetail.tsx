@@ -79,6 +79,8 @@ export default function SessionDetail() {
     ].filter(Boolean);
     navigator.clipboard.writeText(lines.join('\n')).then(() => {
       notify('Session summary copied', 'success');
+    }).catch(() => {
+      notify('Could not access the clipboard. Check browser permissions.', 'error');
     });
   }
 

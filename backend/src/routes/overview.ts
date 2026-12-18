@@ -35,7 +35,7 @@ router.get('/', async (_req: Request, res: Response) => {
 
     const resumeProjects = await loadProjectDTOs({
       where: { status: ProjectStatus.PAUSED },
-      order: [[fn('COALESCE', col('lastWorkedAt'), col('updatedAt'), col('createdAt')), 'ASC']],
+      order: [[fn('COALESCE', col('lastWorkedAt'), col('updatedAt'), col('createdAt')), 'DESC']],
       limit: 6,
     });
 

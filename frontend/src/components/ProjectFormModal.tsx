@@ -97,7 +97,7 @@ export default function ProjectFormModal({ open, onClose, project, onSaved }: Pr
               id="project-icon"
               className="input input-icon"
               value={icon}
-              maxLength={4}
+              maxLength={16}
               onChange={(event) => setIcon(event.target.value)}
             />
           </div>
@@ -107,6 +107,8 @@ export default function ProjectFormModal({ open, onClose, project, onSaved }: Pr
               id="project-name"
               className="input"
               value={name}
+              maxLength={120}
+              required
               onChange={(event) => setName(event.target.value)}
               placeholder="Website Redesign"
               autoFocus
@@ -133,6 +135,7 @@ export default function ProjectFormModal({ open, onClose, project, onSaved }: Pr
             id="project-description"
             className="input textarea"
             rows={3}
+            maxLength={5000}
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             placeholder="What is this project about?"
@@ -145,6 +148,7 @@ export default function ProjectFormModal({ open, onClose, project, onSaved }: Pr
               id="project-category"
               className="input"
               value={category}
+              maxLength={60}
               onChange={(event) => setCategory(event.target.value)}
               placeholder="Client, product, experiment..."
             />
@@ -170,6 +174,7 @@ export default function ProjectFormModal({ open, onClose, project, onSaved }: Pr
           <input
             id="project-directory"
             className="input mono"
+            maxLength={1000}
             value={directory}
             onChange={(event) => setDirectory(event.target.value)}
             placeholder="D:\projects\website"

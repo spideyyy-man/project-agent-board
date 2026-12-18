@@ -100,37 +100,37 @@ fn lbutton_down() -> bool {
 }
 
 const COLLAPSED: (f32, f32) = (48.0, 48.0);
-const EXPANDED: (f32, f32) = (336.0, 456.0);
+const EXPANDED: (f32, f32) = (280.0, 340.0);
 const POLL_SECS: f64 = 5.0;
 
-const PANEL_FIXED_H: f32 = 85.0;
+const PANEL_FIXED_H: f32 = 76.0;
 const FEEDBACK_H: f32 = 28.0;
 const TAB_H: f32 = 24.0;
-const ACTIONS_H: f32 = 76.0;
-const BODY_FIXED_H: f32 = TAB_H + ACTIONS_H + 16.0;
+const ACTIONS_H: f32 = 64.0;
+const BODY_FIXED_H: f32 = TAB_H + ACTIONS_H + 12.0;
 const MANAGE_FIXED_H: f32 = 24.0 + 12.0 + 16.0;
 const START_FIXED_H: f32 = 24.0 + 30.0 + 12.0 + 24.0;
 const EMPTY_H: f32 = 30.0;
 const PROJECT_FORM_H: f32 = 170.0;
 const AGENT_FORM_H: f32 = 140.0;
-const ROW_H: f32 = 44.0;
+const ROW_H: f32 = 38.0;
 const ROW_GAP: f32 = 6.0;
 const AGENT_H: f32 = 30.0;
 const AGENT_GAP: f32 = 4.0;
 const ARROW_H: f32 = 24.0;
 
-// Graphite + emerald palette shared with the dashboard.
-const BG: Color = Color { r: 0.035, g: 0.063, b: 0.047, a: 0.985 };
-const CARD: Color = Color { r: 0.071, g: 0.110, b: 0.086, a: 1.0 };
-const CARD_SOFT: Color = Color { r: 0.110, g: 0.169, b: 0.129, a: 1.0 };
-const VIOLET: Color = Color { r: 0.333, g: 0.851, b: 0.604, a: 1.0 };
-const VIOLET_LIGHT: Color = Color { r: 0.561, g: 0.929, b: 0.729, a: 1.0 };
-const CYAN: Color = Color { r: 0.349, g: 0.769, b: 0.835, a: 1.0 };
-const GOLD: Color = Color { r: 0.914, g: 0.725, b: 0.427, a: 1.0 };
-const DANGER: Color = Color { r: 0.941, g: 0.471, b: 0.514, a: 1.0 };
-const TEXT: Color = Color { r: 0.937, g: 0.969, b: 0.945, a: 1.0 };
-const MUTED: Color = Color { r: 0.604, g: 0.694, b: 0.627, a: 1.0 };
-const INK: Color = Color { r: 0.027, g: 0.082, b: 0.047, a: 1.0 };
+// Shared graphite + cool-blue palette. Low-chroma surfaces keep status colors meaningful.
+const BG: Color = Color { r: 0.035, g: 0.043, b: 0.059, a: 0.985 };
+const CARD: Color = Color { r: 0.071, g: 0.086, b: 0.110, a: 1.0 };
+const CARD_SOFT: Color = Color { r: 0.105, g: 0.129, b: 0.165, a: 1.0 };
+const VIOLET: Color = Color { r: 0.478, g: 0.655, b: 1.0, a: 1.0 };
+const VIOLET_LIGHT: Color = Color { r: 0.655, g: 0.780, b: 1.0, a: 1.0 };
+const CYAN: Color = Color { r: 0.506, g: 0.788, b: 0.961, a: 1.0 };
+const GOLD: Color = Color { r: 0.910, g: 0.741, b: 0.447, a: 1.0 };
+const DANGER: Color = Color { r: 0.945, g: 0.545, b: 0.569, a: 1.0 };
+const TEXT: Color = Color { r: 0.949, g: 0.961, b: 0.980, a: 1.0 };
+const MUTED: Color = Color { r: 0.580, g: 0.635, b: 0.714, a: 1.0 };
+const INK: Color = Color { r: 0.035, g: 0.055, b: 0.090, a: 1.0 };
 
 fn title_style() -> TextStyle {
     TextStyle::new(15.5, 750.0)
@@ -514,11 +514,26 @@ fn screen_max_h() -> f32 {
     760.0
 }
 
+fn screen_max_w() -> f32 {
+    if let Some(h) = window_guard().as_ref() {
+        if let Some(d) = h.display() {
+            let scale = d.scale as f32;
+            let ((_, _), (ww, _)) = d.work_area();
+            return (ww as f32 / scale - 40.0).max(280.0);
+        }
+    }
+    EXPANDED.0
+}
+
+fn expanded_width() -> f32 {
+    EXPANDED.0.min(screen_max_w())
+}
+
 fn expanded_limit_h(s: &State) -> f32 {
     if s.full_open {
         screen_max_h()
     } else {
-        EXPANDED.1
+        EXPANDED.1.min(screen_max_h())
     }
 }
 
@@ -560,7 +575,7 @@ fn compute_anchor(icon_pos: (i32, i32), exp_h: f32) -> Anchor {
     let iy = icon_pos.1 as f32;
     let icw = COLLAPSED.0 * scale;
     let ich = COLLAPSED.1 * scale;
-    let need_w = (EXPANDED.0 - COLLAPSED.0) * scale;
+    let need_w = (expanded_width() - COLLAPSED.0) * scale;
     let need_h = (exp_h.max(COLLAPSED.1) - COLLAPSED.1) * scale;
 
     let room_right = (wx as f32 + ww as f32) - (ix + icw);
@@ -599,7 +614,7 @@ fn compute_anchor(icon_pos: (i32, i32), exp_h: f32) -> Anchor {
 fn apply_window_geometry(s: &State) {
     let t = ease(s.anim);
     let exp_h = s.cur_h.max(COLLAPSED.1);
-    let ex = EXPANDED.0 - COLLAPSED.0;
+    let ex = expanded_width() - COLLAPSED.0;
     let ey = exp_h - COLLAPSED.1;
     let off = match s.anchor {
         Anchor::TopLeft => (0.0, 0.0),
@@ -607,7 +622,7 @@ fn apply_window_geometry(s: &State) {
         Anchor::BottomLeft => (0.0, ey),
         Anchor::BottomRight => (ex, ey),
     };
-    let size = (lerp(COLLAPSED.0, EXPANDED.0, t), lerp(COLLAPSED.1, exp_h, t));
+    let size = (lerp(COLLAPSED.0, expanded_width(), t), lerp(COLLAPSED.1, exp_h, t));
     let pos = (
         s.icon_pos.0 - (off.0 * s.scale as f32 * t) as i32,
         s.icon_pos.1 - (off.1 * s.scale as f32 * t) as i32,
@@ -702,7 +717,8 @@ fn poll(s: &mut State, t: f64, tx: &mut Tx) -> bool {
         s.anim = target as f32;
         apply_window_geometry(s);
     }
-    tx.wake_after(Duration::from_millis(80));
+    // Reduce idle wakeups while keeping hover response responsive.
+    tx.wake_after(Duration::from_millis(120));
     changed
 }
 

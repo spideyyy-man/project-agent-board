@@ -120,7 +120,13 @@ router.post('/', async (req: Request, res: Response) => {
       throw new HttpError(400, `Archived projects cannot be added: ${archived.map((p) => p.name).join(', ')}`);
     }
 
-const allToolIds = [...new Set(data.projects.flatMap((project) => project.toolIds ?? []).filter((id): id is string => typeof id === 'string' && id.length > 0))];
+    const allToolIds = [
+      ...new Set(
+        data.projects
+          .flatMap((project) => project.toolIds ?? [])
+          .filter((id): id is string => typeof id === 'string' && id.length > 0)
+      ),
+    ];
     // Load permanent project AI tool assignments before building tool map
     const permLinks = await ProjectAIToolModel.findAll({
       where: { projectId: projectIds },
@@ -139,6 +145,10 @@ const allToolIds = [...new Set(data.projects.flatMap((project) => project.toolId
     const allPermToolIds = [...new Set([...allToolIds, ...[...permanentToolMap.values()].flat()])];
     const tools = allPermToolIds.length ? await AIToolModel.findAll({ where: { id: allPermToolIds } }) : [];
     const toolById = new Map(tools.map((tool) => [tool.id, tool]));
+    const missingToolIds = allPermToolIds.filter((toolId) => !toolById.has(toolId));
+    if (missingToolIds.length > 0) {
+      throw new HttpError(400, 'One or more selected AI tools no longer exist');
+    }
 
     const projectById = new Map(projects.map((project) => [project.id, project]));
     const now = new Date();

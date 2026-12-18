@@ -46,13 +46,16 @@ export default function SessionHistory() {
   const active = activeSession ?? sessions.find((session) => session.status === 'active') ?? null;
   const completed = sessions.filter((session) => session.status === 'completed');
 
-  const counts = useMemo(() => ({
-    all: sessions.length,
-    active: sessions.filter((s) => s.status === 'active').length,
-    completed: completed.length,
-  }), [sessions, completed]);
+  const counts = useMemo(() => {
+    const activeIsInList = active ? sessions.some((session) => session.id === active.id) : false;
+    return {
+      all: sessions.length + (active && !activeIsInList ? 1 : 0),
+      active: active ? 1 : sessions.filter((session) => session.status === 'active').length,
+      completed: completed.length,
+    };
+  }, [sessions, completed, active]);
 
-  const showActive = active || filter === 'active';
+  const showActive = filter === 'all' || filter === 'active';
   const showCompleted = filter === 'all' || filter === 'completed';
 
   return (
@@ -88,7 +91,7 @@ export default function SessionHistory() {
           <div className="skeleton skeleton-row" />
           <div className="skeleton skeleton-row" />
         </div>
-      ) : sessions.length === 0 ? (
+      ) : sessions.length === 0 && !active ? (
         <EmptyState
           icon="◷"
           title="No sessions yet"
@@ -129,6 +132,20 @@ export default function SessionHistory() {
                   <SessionSummary key={session.id} session={session} />
                 ))}
               </div>
+            )}
+            {!(showActive && active) && !(showCompleted && completed.length > 0) && (
+              <EmptyState
+                icon="◷"
+                title={filter === 'active' ? 'No active session' : 'No completed sessions'}
+                message={filter === 'active'
+                  ? 'Start a session when you are ready to work.'
+                  : 'Completed sessions will appear here.'}
+                action={filter === 'active' ? (
+                  <Button variant="primary" onClick={() => navigate('/session/start')}>
+                    Start a session
+                  </Button>
+                ) : undefined}
+              />
             )}
           </div>
         </>

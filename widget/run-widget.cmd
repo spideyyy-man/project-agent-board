@@ -12,6 +12,10 @@ rem Web app on 3000 (Vite dev server, strict port)
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "try { $c = New-Object Net.Sockets.TcpClient; $c.Connect('localhost', 3000); $up = $true; $c.Close() } catch { $up = $false }; if (-not $up) { Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','npm run dev -- --port 3000 --strictPort' -WorkingDirectory '%WIDGET_DIR%..\frontend' -WindowStyle Hidden }"
 
-rem The floating widget itself.
-start "" "%WIDGET_DIR%target\debug\command-center-widget.exe"
+rem Prefer the freshly built optimized release widget.
+if exist "%WIDGET_DIR%target\release\command-center-widget.exe" (
+  start "" "%WIDGET_DIR%target\release\command-center-widget.exe"
+) else (
+  start "" "%WIDGET_DIR%target\debug\command-center-widget.exe"
+)
 endlocal

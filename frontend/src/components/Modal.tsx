@@ -15,7 +15,9 @@ const FOCUSABLE =
 
 export default function Modal({ open, title, onClose, children, footer, width }: ModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
   const titleId = useId();
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
@@ -27,7 +29,7 @@ export default function Modal({ open, title, onClose, children, footer, width }:
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key !== 'Tab' || !node) return;
@@ -47,13 +49,14 @@ export default function Modal({ open, title, onClose, children, footer, width }:
     }
 
     document.addEventListener('keydown', onKeyDown);
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = '';
+      document.body.style.overflow = previousOverflow;
       previouslyFocused?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -77,7 +80,7 @@ export default function Modal({ open, title, onClose, children, footer, width }:
           <h3 className="modal-title" id={titleId}>
             {title}
           </h3>
-          <button className="modal-close" onClick={onClose} aria-label="Close dialog">
+          <button type="button" className="modal-close" onClick={onClose} aria-label="Close dialog">
             ×
           </button>
         </div>

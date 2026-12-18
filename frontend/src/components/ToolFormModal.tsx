@@ -87,7 +87,7 @@ export default function ToolFormModal({ open, onClose, tool }: ToolFormModalProp
               id="tool-icon"
               className="input input-icon"
               value={icon}
-              maxLength={4}
+              maxLength={16}
               onChange={(event) => setIcon(event.target.value)}
             />
           </div>
@@ -97,6 +97,8 @@ export default function ToolFormModal({ open, onClose, tool }: ToolFormModalProp
               id="tool-name"
               className="input"
               value={name}
+              maxLength={80}
+              required
               onChange={(event) => setName(event.target.value)}
               placeholder="Claude Code"
               autoFocus
@@ -124,6 +126,7 @@ export default function ToolFormModal({ open, onClose, tool }: ToolFormModalProp
               id="tool-provider"
               className="input"
               value={provider}
+              maxLength={80}
               onChange={(event) => setProvider(event.target.value)}
               placeholder="Anthropic"
             />
@@ -134,6 +137,7 @@ export default function ToolFormModal({ open, onClose, tool }: ToolFormModalProp
               id="tool-category"
               className="input"
               value={category}
+              maxLength={40}
               onChange={(event) => setCategory(event.target.value)}
               placeholder="Coding, writing, design..."
             />
@@ -145,6 +149,7 @@ export default function ToolFormModal({ open, onClose, tool }: ToolFormModalProp
             id="tool-description"
             className="input textarea"
             rows={3}
+            maxLength={2000}
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             placeholder="How do you use this tool?"
